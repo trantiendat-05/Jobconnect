@@ -1,0 +1,119 @@
+/* JobConnect - Modern Royal Blue. Keep semantic status colors independent of branding. */
+:root {
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-active: #1E40AF;
+  --primary-light: #EFF6FF;
+  --primary-border: #BFDBFE;
+  --background: #F8FAFC;
+  --surface: #FFFFFF;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-secondary-strong: #475569;
+  --border: #E2E8F0;
+  
+  --control-border: #7C8DA3;
+  --on-primary: #FFFFFF;
+  --on-primary-soft: #DBEAFE;
+  --success: #16A34A;
+  --success-text: #166534;
+  --success-light: #F0FDF4;
+  --success-border: #BBF7D0;
+  --warning: #D97706;
+  --warning-text: #92400E;
+  --warning-light: #FFFBEB;
+  --warning-border: #FDE68A;
+  --error: #DC2626;
+  --error-hover: #B91C1C;
+  --error-text: var(--error-hover);
+  --error-light: #FEF2F2;
+  --error-border: #FECACA;
+  --disabled-background: #E2E8F0;
+  --disabled-text: #475569;
+}
+
+/* Shared interactions keep every public, dashboard and chatbot action consistent. */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+:where(input, textarea, select) { accent-color: var(--primary); caret-color: var(--primary); }
+:where(input, textarea)::placeholder { color: var(--text-secondary); opacity: 1; }
+:where(.button.primary, .jc-button-primary, .jc-register, .ad-button.is-primary,
+  .jobi-send, .jobi-button:not(.is-secondary):not(.is-danger)) {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+:is(.jc-home, .ds-shell, .ds-confirm, .jobi-root) :is(.button.primary,
+  .jc-button-primary, .jc-register, .ad-button.is-primary, .jobi-send,
+  .jobi-button:not(.is-secondary):not(.is-danger)):hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--on-primary);
+}
+:is(.jc-home, .ds-shell, .ds-confirm, .jobi-root) :is(.button.primary,
+  .jc-button-primary, .jc-register, .ad-button.is-primary, .jobi-send,
+  .jobi-button:not(.is-secondary):not(.is-danger)):active:not(:disabled) {
+  background: var(--primary-active);
+  border-color: var(--primary-active);
+  color: var(--on-primary);
+}
+:is(.jc-home, .ds-shell, .ds-confirm, .jobi-root) :is(.button.primary,
+  .jc-button-primary, .jc-register, .ad-button.is-primary, .jobi-send,
+  .jobi-button):disabled {
+  background: var(--disabled-background);
+  border-color: var(--border);
+  color: var(--disabled-text);
+  opacity: 1;
+  cursor: not-allowed;
+}
+:is(.jc-home, .ds-shell, .ds-confirm, .jobi-root) :is(.button.danger,
+  .ad-button.is-danger, .jobi-button.is-danger, .logout-button):hover:not(:disabled) {
+  background: var(--error-hover);
+  border-color: var(--error-hover);
+  color: var(--on-primary);
+}
+/* Stronger secondary text on tinted surfaces keeps small text readable. */
+:is(.jc-intro-strip, .jc-photo-caption, .jc-careers-band, .jc-catalog-intro,
+  .jc-industry-pill, .jc-catalog-callout, .jr-company-note, .cp-privacy-card, .jc-promo,
+  .jd-skill-tags, .jd-workplace, .jd-content-cta,
+  .jobi-criterion, .jobi-notice, .jobi-error, .ds-toast) {
+  --text-secondary: var(--text-secondary-strong);
+  --jc-muted: var(--text-secondary-strong);
+}
+.jc-jobs-page .jc-jobs-search {
+  --jobs-muted: var(--text-secondary-strong);
+}
+.jc-hero-copy, .jc-promo-employer {
+  --text-secondary: var(--on-primary-soft);
+}
+.jc-company-cover { color: var(--on-primary-soft); }
+.jd-status:not(.jd-status-closed) {
+  background: var(--success-light);
+  color: var(--success-text);
+}
+.jd-status:not(.jd-status-closed)>span { background: var(--success); }
+.jd-status-closed {
+  background: var(--background);
+  color: var(--text-secondary);
+}
+.jd-status-closed>span { background: var(--text-secondary); }
+.jc-avatar-tone-4 { color: var(--text-secondary-strong); }
+.ds-shell :is(h1, h2, h3), .ds-shell .ds-stat strong {
+  color: var(--text-primary);
+}
+:is(.field, .jr-field, .ep-field) :is(input, textarea, select):not(:focus):not(:disabled) {
+  border-color: var(--control-border);
+}
+.ds-shell .ds-logout {
+  background: var(--error);
+  color: var(--on-primary);
+}
+.ds-shell .ds-logout:hover {
+  background: var(--error-hover);
+  color: var(--on-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.button, .jc-button, .jc-register, .ad-button, .jobi-send, .jobi-button) {
+    transition: none;
+  }
+}

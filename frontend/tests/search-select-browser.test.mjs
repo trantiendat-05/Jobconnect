@@ -1,0 +1,77 @@
+import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+const base=process.env.JOBS_UI_TEST_URL||'http://localhost:5173';
+let browser;
+before(async()=>{browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});});
+after(async()=>browser?.close());
+async function setup(t,path='/'){
+  const context=await browser.newContext({viewport:{width:1440,height:900}});
+  t.after(()=>context.close());
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(base+path);
+  return {page,errors};
+}
+test('Home: searchable location/category use keyboard, preserve real form values and submit',async t=>{
+  const {page,errors}=await setup(t);
+  const location=page.getByRole('button',{name:'Địa điểm tìm việc',exact:true});
+  await location.click();
+  const input=page.getByRole('combobox',{name:'Tìm địa điểm tìm việc'});
+  await input.fill('da nang');
+  assert.equal(await page.getByRole('option').count(),1);
+  await input.press('Enter');
+  assert.equal(await location.textContent(),'Đà Nẵng');
+  assert.equal(await location.evaluate(el=>el===document.activeElement),true);
+  await page.getByRole('button',{name:'Ngành nghề tìm việc',exact:true}).click();
+  const category=page.getByRole('combobox',{name:'Tìm ngành nghề tìm việc'});
+  await category.fill('cong nghe');
+  await page.getByRole('option',{name:'Công nghệ thông tin',exact:true}).click();
+  await page.getByRole('button',{name:'Tìm việc ngay',exact:true}).click();
+  await page.waitForURL('**/jobs?**');
+  assert.equal(new URL(page.url()).searchParams.get('location'),'Đà Nẵng');
+  assert.ok(new URL(page.url()).searchParams.get('categoryId'));
+  assert.deepEqual(errors,[]);
+});
+test('Jobs: no-results, Escape, Tab and outside click dismiss correctly',async t=>{
+  const {page,errors}=await setup(t,'/jobs');
+  const button=page.getByRole('button',{name:'Địa điểm tìm việc',exact:true});
+  await button.click();
+  await page.getByRole('combobox',{name:'Tìm địa điểm tìm việc'}).fill('abcxyz-unlisted-city');
+  // Job search already supports an arbitrary location string.
+  await page.getByRole('option',{name:'Sử dụng “abcxyz-unlisted-city”'}).click();
+  assert.equal(await page.locator('input[type=hidden][name=location]').inputValue(),'abcxyz-unlisted-city');
+  await button.click();await page.keyboard.press('Escape');
+  assert.equal(await page.getByRole('dialog').count(),0);
+  assert.equal(await button.evaluate(el=>el===document.activeElement),true);
+  await page.waitForFunction(()=>!document.querySelector('button[aria-label="Ngành nghề tìm việc"]').disabled);
+  await button.click();await page.keyboard.press('Tab');
+  assert.equal(await page.getByRole('dialog').count(),0);
+  assert.equal(await page.getByRole('button',{name:'Ngành nghề tìm việc',exact:true}).evaluate(el=>el===document.activeElement),true);
+  await page.getByRole('button',{name:'Ngành nghề tìm việc',exact:true}).click();
+  await page.getByRole('combobox',{name:'Tìm ngành nghề tìm việc'}).fill('abcxyz-no-category');
+  await page.getByText('Không có lựa chọn phù hợp.',{exact:true}).waitFor();
+  await page.locator('h1').click();
+  assert.equal(await page.getByRole('dialog').count(),0);
+  assert.deepEqual(errors,[]);
+});
+test('Mobile: dropdown stays within viewport, filters options and survives reload',async t=>{
+  const {page,errors}=await setup(t,'/jobs');
+  await page.setViewportSize({width:320,height:700});
+  const button=page.getByRole('button',{name:'Địa điểm tìm việc',exact:true});
+  await button.click();
+  const input=page.getByRole('combobox',{name:'Tìm địa điểm tìm việc'});
+  await input.fill('Ha Noi');
+  await page.getByRole('option',{name:'Hà Nội',exact:true}).click();
+  await page.getByRole('button',{name:'Tìm việc',exact:true}).click();
+  await page.waitForURL(/location=/);
+  await page.reload();
+  assert.equal(await button.textContent(),'Hà Nội');
+  await button.click();
+  const popup=page.locator('.jc-select-popover');
+  const rect=await popup.boundingBox();
+  assert.ok(rect.x>=0&&rect.x+rect.width<=320&&rect.y>=0&&rect.y+rect.height<=700);
+  await page.screenshot({path:'test-results/search-select-mobile.png'});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  assert.deepEqual(errors,[]);
+});

@@ -1,0 +1,25 @@
+{
+  "name": "jobconnect-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:jobi": "node --test tests/jobi-utils.test.mjs tests/jobi-browser.test.mjs",
+    "test:jobi:live": "node tests/jobi-live.mjs",
+    "test:jobi:performance": "node tests/jobi-performance-live.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "7.18.8",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "vite": "8.4.6"
+  }
+}

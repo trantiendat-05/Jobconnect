@@ -1,0 +1,18 @@
+/* Allow both title lines to grow with the shared job-card typography. */
+.jc-home .jc-job-card h3 a{min-height:1.45em;max-height:2.9em}
+
+.logout-button,.jc-home .logout-button,.cp-shell .logout-button{
+  background:var(--error);
+  border:1px solid var(--error-border);
+  color:var(--on-primary);
+  border-radius:5px;
+  justify-content:center;
+  font-weight:700;
+}
+.logout-button:hover,.jc-home .logout-button:hover,.cp-shell .logout-button:hover{
+  background:var(--error-hover);
+  border-color:var(--error-border);
+  color:var(--on-primary);
+}
+.logout-button:focus-visible{outline-color:var(--error-border)}
+.jc-account-menu>.logout-button{margin-top:6px}

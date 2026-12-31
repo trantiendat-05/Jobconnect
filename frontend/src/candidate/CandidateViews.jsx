@@ -1,0 +1,92 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { api } from '../api';
+import { CompanyAvatar, salaryLabel, useData } from '../home/HomePage';
+import Icon from '../home/Icon';
+import { DashboardSkeleton } from '../dashboard/DashboardUI';
+import { useDashboard } from '../dashboard/DashboardContext';
+
+export const rows=data=>Array.isArray(data)?data:data?.content||[];
+const formatDate=value=>value?new Date(value).toLocaleDateString('vi-VN'):'Chưa cập nhật';
+const statusLabels={PENDING:'Chờ xem xét',REVIEWING:'Đang xem xét',ACCEPTED:'Được chấp nhận',REJECTED:'Bị từ chối',WITHDRAWN:'Đã rút đơn'};
+
+export function formatFileSize(bytes){
+  if(bytes<1024)return bytes+' B';
+  const megabytes=bytes>=1024*1024;
+  return (bytes/(megabytes?1024*1024:1024)).toLocaleString('vi-VN',{maximumFractionDigits:1})+(megabytes?' MB':' KB');
+}
+
+export function CandidateLoading(){return <DashboardSkeleton/>}
+export function CandidateEmpty({title,text,children}){return <div className="cp-empty"><span><Icon name="briefcase" size={27}/></span><h3>{title}</h3>{text&&<p>{text}</p>}{children}</div>}
+export function CandidateError({message,retry}){return <div className="cp-error" role="alert"><Icon name="globe" size={21}/><div><strong>Chưa thể tải thông tin</strong><p>{message}</p>{retry&&<button type="button" onClick={retry}>Thử lại</button>}</div></div>}
+export function StatusBadge({status}){return <span className={'cp-status cp-status-'+String(status).toLowerCase()}>{statusLabels[status]||status}</span>}
+
+function useJobDetails(items){
+  const ids=[...new Set(items.map(item=>item.jobId).filter(Boolean))].join(',');
+  const [state,setState]=useState({loading:true,jobs:{}});
+  useEffect(()=>{let active=true;setState({loading:true,jobs:{}});Promise.allSettled((ids?ids.split(','):[]).map(async id=>[id,await api.get('/jobs/'+id)])).then(results=>{if(active)setState({loading:false,jobs:Object.fromEntries(results.filter(result=>result.status==='fulfilled').map(result=>result.value))})});return()=>{active=false}},[ids]);
+  return state;
+}
+
+export function CandidateApplications({data,run,compact=false}){
+  const {confirm}=useDashboard();
+  const items=rows(data);
+  const details=useJobDetails(items);
+  if(!items.length)return <CandidateEmpty title="Bạn chưa có đơn ứng tuyển" text="Khám phá công việc phù hợp và gửi CV để bắt đầu."><Link to="/jobs" className="jc-button jc-button-primary">Khám phá việc làm<Icon name="arrow" size={16}/></Link></CandidateEmpty>;
+  return <div className={'cp-application-list'+(compact?' is-compact':'')}>{items.map(item=>{const job=details.jobs[item.jobId];return <article className="cp-application-row" key={item.id}><CompanyAvatar name={job?.companyName||'Việc làm'}/><div className="cp-application-summary"><h3><Link to={'/candidate/applications/'+item.id}>{job?.title||(details.loading?'Đang tải thông tin việc làm…':'Tin tuyển dụng không còn công khai')}</Link></h3><p>{job?.companyName||'Xem thông tin trong đơn ứng tuyển'}</p><span>Đã gửi ngày {formatDate(item.appliedAt)}</span></div><div className="cp-application-actions"><StatusBadge status={item.status}/><div><Link to={'/candidate/applications/'+item.id}>Chi tiết<Icon name="chevron" size={14}/></Link>{!compact&&run&&['PENDING','REVIEWING'].includes(item.status)&&<button type="button" onClick={async()=>await confirm({title:'Rút đơn ứng tuyển?',message:'Bạn không thể ứng tuyển lại công việc này sau khi rút đơn.',label:'Rút đơn',danger:true})&&run(()=>api.post(`/candidates/me/applications/${item.id}/withdraw`,{}))}>Rút đơn</button>}</div></div></article>})}</div>;
+}
+
+export function CandidateSavedJobs({data,run}){
+  const {confirm}=useDashboard();
+  const items=rows(data);
+  const details=useJobDetails(items);
+  if(!items.length)return <CandidateEmpty title="Bạn chưa lưu việc làm nào" text="Nhấn biểu tượng trái tim ở công việc bạn quan tâm để xem lại sau."><Link to="/jobs" className="jc-button jc-button-primary">Tìm việc làm<Icon name="arrow" size={16}/></Link></CandidateEmpty>;
+  return <div className="cp-saved-list">{items.map(item=>{const job=details.jobs[item.jobId];return <article className="cp-saved-card" key={item.id}><div className="cp-saved-top"><CompanyAvatar name={job?.companyName||'Việc làm'}/><div><h2>{job?<Link to={'/jobs/'+job.id}>{job.title}</Link>:details.loading?'Đang tải việc làm…':'Tin tuyển dụng không còn công khai'}</h2><p>{job?.companyName||'Công việc có thể đã đóng, hết hạn hoặc bị ẩn.'}</p></div></div>{job&&<div className="cp-saved-facts"><strong><Icon name="money" size={16}/>{salaryLabel(job)}</strong><span><Icon name="pin" size={15}/>{job.location||'Chưa cập nhật địa điểm'}</span></div>}<div className="cp-saved-bottom"><span>Đã lưu {formatDate(item.createdAt)}</span><div>{job&&<Link to={'/jobs/'+job.id}>Xem việc làm<Icon name="arrow" size={15}/></Link>}<button type="button" onClick={async()=>await confirm({title:'Bỏ lưu việc làm?',message:'Công việc sẽ được xóa khỏi danh sách đã lưu của bạn.',label:'Bỏ lưu'})&&run(()=>api.delete('/candidates/me/saved-jobs/'+item.jobId))}><Icon name="heart" size={16}/>Bỏ lưu</button></div></div></article>})}</div>;
+}
+
+export function CandidateApplicationDetail(){
+  const {confirm,notify}=useDashboard();
+  const {id}=useParams();
+  const application=useData('/candidates/me/applications/'+id);
+  const job=useData(application.data?'/jobs/'+application.data.jobId:null);
+  const resume=useData(application.data?'/candidates/me/resumes/'+application.data.resumeId:null);
+  const [busy,setBusy]=useState(false),[error,setError]=useState('');
+  const withdraw=async()=>{if(!await confirm({title:'Rút đơn ứng tuyển?',message:'Bạn không thể ứng tuyển lại công việc này.',label:'Rút đơn',danger:true}))return;setBusy(true);try{await api.post(`/candidates/me/applications/${id}/withdraw`,{});application.retry();notify('Đã rút đơn ứng tuyển.')}catch{setError('Chưa thể rút đơn. Vui lòng kiểm tra trạng thái và thử lại.');notify('Chưa thể rút đơn ứng tuyển.','error')}finally{setBusy(false)}};
+  if(application.loading)return <CandidateLoading/>;
+  if(application.error)return <CandidateError message={application.error} retry={application.retry}/>;
+  const item=application.data;
+  if(!item)return null;
+  return <section><div className="cp-page-heading"><div><p className="cp-eyebrow">THEO DÕI CƠ HỘI CỦA BẠN</p><h1>Chi tiết đơn ứng tuyển</h1><p>Xem lại hồ sơ và trạng thái tuyển dụng của bạn.</p></div></div><Link className="cp-back-link" to="/candidate/applications"><Icon name="chevron" className="cp-icon-back" size={15}/>Danh sách ứng tuyển</Link>{error&&<CandidateError message={error}/>}<article className="cp-panel cp-application-detail"><div className="cp-detail-title"><CompanyAvatar name={job.data?.companyName||'Việc làm'}/><div><h2>{job.data?.title||(job.loading?'Đang tải vị trí…':'Tin tuyển dụng không còn công khai')}</h2><p>{job.data?.companyName||'Bạn vẫn có thể theo dõi đơn ứng tuyển tại đây.'}</p></div><StatusBadge status={item.status}/></div><dl className="cp-detail-grid"><div><dt>Ngày ứng tuyển</dt><dd>{formatDate(item.appliedAt)}</dd></div><div><dt>Cập nhật gần nhất</dt><dd>{formatDate(item.updatedAt)}</dd></div><div><dt>CV đã sử dụng</dt><dd>{resume.data?.title||(resume.loading?'Đang tải CV…':'Chưa tải được thông tin CV')}</dd></div><div><dt>Tệp đính kèm</dt><dd>{resume.data?.originalFilename||'Chưa tải được tên tệp'}</dd></div></dl>{item.coverLetter&&<div className="cp-cover-letter"><h3>Thư giới thiệu của bạn</h3><p>{item.coverLetter}</p></div>}<div className="cp-detail-actions">{job.data&&<Link className="jc-button jc-button-outline" to={'/jobs/'+item.jobId}>Xem tin tuyển dụng<Icon name="arrow" size={16}/></Link>}{['PENDING','REVIEWING'].includes(item.status)&&<button type="button" className="jc-button cp-button-danger" disabled={busy} onClick={withdraw}>{busy?'Đang xử lý…':'Rút đơn'}</button>}</div></article></section>;
+}
+
+export function CandidateNotifications({data,run}){
+  const items=rows(data);
+  const [detail,setDetail]=useState(null),[error,setError]=useState('');
+  const dialog=useRef(null);
+  useEffect(()=>{if(detail&&!dialog.current?.open)dialog.current?.showModal()},[detail]);
+  const open=async id=>{setError('');try{setDetail(await api.get('/notifications/'+id))}catch{setError('Chưa tải được thông báo. Vui lòng thử lại.')}};
+  return <><div className="cp-list-toolbar"><p>Những cập nhật gửi đến tài khoản của bạn.</p><button type="button" className="jc-button jc-button-outline" disabled={!items.length} onClick={()=>run(()=>api.post('/notifications/read-all',{}))}><Icon name="check" size={16}/>Đánh dấu tất cả đã đọc</button></div>{error&&<CandidateError message={error}/>}<div className="cp-notification-list">{items.length?items.map(item=><article className={'cp-notification-card'+(!item.readAt?' is-unread':'')} key={item.id}><span className="cp-notice-symbol"><Icon name="megaphone" size={21}/></span><div><div><h2><button type="button" onClick={()=>open(item.id)}>{item.title}</button></h2>{!item.readAt&&<span className="cp-unread-label">Chưa đọc</span>}</div><p>{item.body}</p><footer><time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time><button type="button" onClick={()=>open(item.id)}>Xem thông báo</button>{!item.readAt&&<button type="button" onClick={()=>run(()=>api.patch(`/notifications/${item.id}/read`,{}))}>Đánh dấu đã đọc</button>}</footer></div></article>):<CandidateEmpty title="Bạn chưa có thông báo" text="Khi có cập nhật mới, thông báo sẽ xuất hiện tại đây."/>}</div><dialog className="cp-dialog" ref={dialog} onClose={()=>setDetail(null)}><button type="button" className="cp-dialog-close" aria-label="Đóng thông báo chi tiết" onClick={()=>dialog.current?.close()}><Icon name="close" size={21}/></button>{detail&&<><p className="cp-eyebrow">THÔNG BÁO CỦA BẠN</p><h2>{detail.title}</h2><time>{formatDate(detail.createdAt)}</time><p className="cp-dialog-body">{detail.body}</p></>}</dialog></>;
+}
+
+export function CandidateSkills({data,run}){
+  const catalog=useData('/skills');
+  const [selected,setSelected]=useState([]),[query,setQuery]=useState(''),[saving,setSaving]=useState(false);
+  useEffect(()=>setSelected(rows(data).map(item=>({skillId:item.skillId,proficiency:item.proficiency}))),[data]);
+  const options=rows(catalog.data).filter(skill=>skill.name.toLocaleLowerCase('vi').includes(query.toLocaleLowerCase('vi')));
+  return <section className="cp-panel cp-skills-panel"><div className="cp-panel-heading"><div><h2>Thế mạnh chuyên môn</h2><p>Chọn các kỹ năng thể hiện đúng năng lực của bạn.</p></div><span className="cp-count-label">{selected.length} đã chọn</span></div><label className="cp-search"><Icon name="search" size={18}/><input aria-label="Tìm kỹ năng cá nhân" placeholder="Tìm kỹ năng…" value={query} onChange={event=>setQuery(event.target.value)}/></label>{catalog.loading?<CandidateLoading/>:catalog.error?<CandidateError message={catalog.error} retry={catalog.retry}/>:<form onSubmit={async event=>{event.preventDefault();setSaving(true);try{await run(()=>api.put('/candidates/me/skills',{skills:selected}))}finally{setSaving(false)}}}><div className="cp-skills-grid">{options.map(skill=><label className={'cp-skill-choice'+(selected.some(item=>item.skillId===skill.id)?' is-selected':'')} key={skill.id}><input type="checkbox" checked={selected.some(item=>item.skillId===skill.id)} onChange={event=>setSelected(event.target.checked?[...selected,{skillId:skill.id,proficiency:null}]:selected.filter(item=>item.skillId!==skill.id))}/><span>{skill.name}</span></label>)}</div>{!options.length&&<CandidateEmpty title="Chưa tìm thấy kỹ năng" text="Thử tìm với một từ khóa khác."/>}<div className="cp-form-footer"><p>Bạn có thể cập nhật kỹ năng bất cứ lúc nào.</p><button type="submit" className="button primary" disabled={saving}>{saving?'Đang lưu…':'Lưu kỹ năng'}</button></div></form>}</section>;
+}
+
+export function CandidateResumes({data,run}){
+  const {confirm}=useDashboard();
+  const items=rows(data),upload=useRef(null);
+  const [file,setFile]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[editing,setEditing]=useState(null),[title,setTitle]=useState('');
+  const submit=async event=>{event.preventDefault();if(!file||file.size>10*1024*1024||!/\.(pdf|doc|docx)$/i.test(file.name)){setError('Chọn tệp PDF, DOC hoặc DOCX có dung lượng tối đa 10 MB.');return}setError('');const payload=new FormData(event.currentTarget);setBusy(true);try{await run(async()=>{const result=await api.upload('/candidates/me/resumes',payload);upload.current?.reset();setFile(null);return result})}finally{setBusy(false)}};
+  const download=async item=>{await run(async()=>{const blob=await api.file(`/candidates/me/resumes/${item.id}/download`);const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=item.originalFilename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},{reload:false})};
+  return <><section className="cp-panel cp-upload-panel"><div className="cp-panel-heading"><div><h2>Thêm CV ứng tuyển</h2><p>Lưu CV riêng tư và lựa chọn hồ sơ phù hợp cho từng công việc.</p></div><Icon name="file" size={25}/></div><form ref={upload} onSubmit={submit} className="cp-upload-form"><label className="field"><span>Tên CV</span><input name="title" aria-label="Tên CV" required maxLength={150} placeholder="Ví dụ: CV Java Backend"/></label><label className="cp-file-picker"><span className="cp-file-icon"><Icon name="file" size={25}/></span><strong>{file?.name||'Chọn tệp CV của bạn'}</strong><span>PDF, DOC, DOCX · Tối đa 10 MB</span><input aria-label="Tệp CV" type="file" name="file" accept=".pdf,.doc,.docx" required onChange={event=>{setFile(event.target.files?.[0]||null);setError('')}}/></label>{error&&<p className="cp-validation" role="alert">{error}</p>}<button className="button primary" type="submit" disabled={busy}>{busy?'Đang tải lên…':'Tải CV lên'}<Icon name="arrow" size={16}/></button></form></section><div className="cp-section-title"><h2>CV đã lưu</h2><span>{data?.totalElements??items.length} CV</span></div>{items.length?<div className="cp-resume-list">{items.map(item=><article className="data-row cp-resume-card" key={item.id}><span className="cp-resume-icon"><Icon name="file" size={27}/></span><div className="cp-resume-info"><div><h3>{item.title}</h3>{item.defaultResume&&<span className="cp-default-label">Mặc định</span>}</div><p>{item.originalFilename}</p><span>{item.fileSizeBytes!=null?`${formatFileSize(item.fileSizeBytes)} · `:''}Cập nhật {formatDate(item.updatedAt||item.createdAt)}</span>{editing===item.id&&<form className="cp-rename-form" onSubmit={async event=>{event.preventDefault();await run(async()=>{const result=await api.patch(`/candidates/me/resumes/${item.id}`,{title:title.trim()});setEditing(null);return result})}}><input aria-label="Tên CV mới" required maxLength={150} value={title} onChange={event=>setTitle(event.target.value)}/><button type="submit" className="button primary">Lưu tên</button><button type="button" className="button secondary" onClick={()=>setEditing(null)}>Hủy</button></form>}<div className="cp-resume-actions"><button type="button" onClick={()=>download(item)}><Icon name="arrow" size={15}/>Tải xuống</button><button type="button" onClick={()=>{setEditing(item.id);setTitle(item.title)}}>Đổi tên</button>{!item.defaultResume&&<button type="button" onClick={()=>run(()=>api.patch(`/candidates/me/resumes/${item.id}/default`,{}))}>Đặt mặc định</button>}<button type="button" className="cp-text-danger" onClick={async()=>await confirm({title:'Xóa CV?',message:'CV đang được dùng trong đơn ứng tuyển không thể xóa. Hãy chọn CV mặc định khác trước nếu bạn còn CV khác.',label:'Xóa CV',danger:true})&&run(()=>api.delete('/candidates/me/resumes/'+item.id))}>Xóa CV</button></div></div></article>)}</div>:<CandidateEmpty title="Bạn chưa có CV nào" text="Tải CV đầu tiên lên để sẵn sàng ứng tuyển."/>}</>;
+}
+
+export function CandidateSettings({data,run,onAccountUpdated}){
+  const [email,setEmail]=useState(data?.email||''),[currentPassword,setCurrent]=useState(''),[newPassword,setNew]=useState(''),[confirm,setConfirm]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState('');
+  useEffect(()=>setEmail(data?.email||''),[data?.email]);
+  return <div className="cp-settings"><section className="cp-panel"><div className="cp-panel-heading"><div><h2>Thông tin tài khoản</h2><p>Email dùng để đăng nhập JobConnect.</p></div><Icon name="user" size={23}/></div><div className="cp-account-info"><span>Vai trò: <strong>Ứng viên</strong></span><span className="cp-account-active">{data?.active?'Đang hoạt động':'Tạm khóa'}</span></div><form className="cp-account-email" onSubmit={async event=>{event.preventDefault();setBusy('email');try{await run(async()=>{const result=await api.patch('/users/me/account',{email});await onAccountUpdated?.();return result})}finally{setBusy('')}}}><label className="field"><span>Email</span><input type="email" required maxLength={320} value={email} onChange={event=>setEmail(event.target.value)}/></label><button className="button primary" disabled={!!busy}>{busy==='email'?'Đang lưu…':'Lưu email'}</button></form></section><section className="cp-panel"><div className="cp-panel-heading"><div><h2>Đổi mật khẩu</h2><p>Giữ tài khoản của bạn an toàn với mật khẩu riêng.</p></div><Icon name="settings" size={23}/></div><form className="cp-password-form" onSubmit={async event=>{event.preventDefault();if(newPassword!==confirm){setError('Mật khẩu xác nhận chưa trùng khớp.');return}if(new TextEncoder().encode(newPassword).length>72){setError('Mật khẩu mới quá dài. Vui lòng chọn mật khẩu ngắn hơn.');return}setError('');setBusy('password');try{await run(async()=>{const result=await api.post('/users/me/password',{currentPassword,newPassword});setCurrent('');setNew('');setConfirm('');return result})}finally{setBusy('')}}}>{[['Mật khẩu hiện tại',currentPassword,setCurrent,'current-password'],['Mật khẩu mới',newPassword,setNew,'new-password'],['Xác nhận mật khẩu mới',confirm,setConfirm,'new-password']].map(([label,value,onChange,autoComplete])=><label className="field" key={label}><span>{label}</span><input type="password" autoComplete={autoComplete} required value={value} onChange={event=>onChange(event.target.value)}/></label>)}{error&&<p className="cp-validation" role="alert">{error}</p>}<button className="button primary" disabled={!!busy}>{busy==='password'?'Đang cập nhật…':'Đổi mật khẩu'}</button></form></section></div>;
+}

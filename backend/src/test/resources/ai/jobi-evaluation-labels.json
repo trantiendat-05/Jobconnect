@@ -1,0 +1,9 @@
+{
+  "version":2,
+  "description":"Manually reviewed against all 70 public jobs including title, requirements and structured skills on 2026-12-29. Version 2 corrects the broad Java query: two QA jobs also require Java and are relevant. This rule is checked against the entire corpus, not just model output. Original labels and live evidence are preserved separately. Small demo-corpus smoke evaluation, not a general Vietnamese benchmark.",
+  "labels":[
+    {"id":"java_public","reason":"All six public positions declaring the Java skill: four Backend and two QA listings. The broad query does not restrict the position to Backend. Recall@5 can reach at most 5/6 on this relevant set.","jobIds":["9404c172-a086-32c3-b884-5d1cfbace059","8ef29dc5-7acb-3268-bd67-293d1d919318","87da8911-5809-3d12-8db1-1905b81c819f","d29f0bde-69af-3a6a-b35c-6fae2d9622b8","eedcd831-71a2-38d0-ab59-74c7b180cead","17a849aa-da5e-39de-a0fc-9a36b3353c80"]},
+    {"id":"java_danang","reason":"Only public Java Backend listing in Da Nang.","jobIds":["8ef29dc5-7acb-3268-bd67-293d1d919318"]},
+    {"id":"java_fresher_danang","reason":"Public Fresher Java Backend position in Da Nang; requirements explicitly allow recent graduates or less than one year of experience.","jobIds":["8ef29dc5-7acb-3268-bd67-293d1d919318"]}
+  ]
+}

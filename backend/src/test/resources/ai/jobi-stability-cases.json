@@ -1,0 +1,7 @@
+[
+  {"id":"company_info","conversation":"company","question":"Cho mình thông tin về Công ty Công nghệ Mây Lụa","expectation":"COMPANY","kind":"COMPANY_QA","chatBudget":1,"embeddingBudget":0},
+  {"id":"salary","conversation":"salary","question":"Làm thế nào để đàm phán lương khi mới tốt nghiệp?","expectation":"ADVICE","kind":"SALARY_ADVICE","chatBudget":1,"embeddingBudget":0},
+  {"id":"interview","conversation":"interview","question":"Cách chuẩn bị phỏng vấn Java Backend Fresher?","expectation":"ADVICE","kind":"INTERVIEW_PREPARATION","chatBudget":1,"embeddingBudget":0},
+  {"id":"clear_city","conversation":"search","question":"Không giới hạn địa điểm nữa","expectation":"SEARCH","label":"java_public","excludeFromQualityAggregate":true,"chatBudget":0,"embeddingBudget":1},
+  {"id":"empty_city","conversation":"empty","question":"Tìm việc Java tại Nha Trang","expectation":"NO_MATCH","chatBudget":0,"embeddingBudget":0}
+]

@@ -1,0 +1,241 @@
+.jobi-root{--jobi-green:var(--primary);--jobi-dark:var(--primary-active);--jobi-ink:var(--text-primary);--jobi-muted:var(--text-secondary);--jobi-line:var(--border);--jobi-soft:var(--primary-light);position:relative;z-index:1000;font-family:Manrope,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.55;color:var(--jobi-ink)}
+
+.jobi-root *{box-sizing:border-box}
+.jobi-root button,.jobi-root textarea,.jobi-root input{font-family:inherit}
+.jobi-root button{cursor:pointer;letter-spacing:normal}
+.jobi-root button:disabled{cursor:default;opacity:.48}
+.jobi-root button:focus-visible,.jobi-root a:focus-visible,.jobi-root summary:focus-visible,.jobi-root [tabindex="0"]:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.jobi-root img{display:block;max-width:100%}
+.jobi-root h2,.jobi-root h3,.jobi-root h4,.jobi-root p{margin:0}
+.jobi-root a{color:var(--jobi-green);text-decoration:none}
+.jobi-root svg{flex-shrink:0;vertical-align:middle}
+.jobi-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.jobi-launcher{position:fixed;right:24px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;min-height:68px;padding:7px 20px 7px 8px;border:1px solid var(--border);border-radius:36px;background:var(--surface);color:var(--jobi-ink);box-shadow:0 5px 24px color-mix(in srgb, var(--text-primary) 12.94%, transparent);transition:transform .18s,box-shadow .18s;text-align:left;z-index:1000}
+.jobi-launcher:hover{transform:translateY(-3px);box-shadow:0 8px 26px color-mix(in srgb, var(--text-primary) 18.82%, transparent)}
+.jobi-launcher-image{width:54px;height:54px;border-radius:50%;background:var(--primary-light);overflow:hidden;display:grid;place-items:center}
+.jobi-launcher-image img{width:67px;max-width:none;transform:translateY(5px)}
+.jobi-launcher-copy strong{display:flex;align-items:center;gap:6px;font-weight:800;font-size:18px;line-height:1.35}
+.jobi-launcher-copy strong span,.jobi-header-brand h2>span{font-size:10px;font-weight:800;color:var(--jobi-green);background:var(--primary-light);padding:2px 5px;border-radius:4px;letter-spacing:.6px}
+.jobi-launcher-copy small{display:block;font-size:13px;color:var(--jobi-muted);margin-top:2px}
+.jobi-unread{position:absolute;right:12px;top:8px;width:10px;height:10px;background:var(--jobi-green);border:2px solid var(--surface);border-radius:50%}
+.jobi-launcher.is-thinking .jobi-launcher-image{animation:jobi-pulse 2s ease-in-out infinite}
+
+.jobi-root :is(button,textarea,input){line-height:inherit}
+.jobi-root button{padding:0;border:0;background:transparent;color:inherit;font-size:inherit}
+.jobi-root button:not(:disabled){transition:background-color .16s,color .16s,border-color .16s}
+.jobi-root .jobi-launcher{background:white;border:1px solid var(--border);padding:7px 18px 7px 8px}
+.jobi-panel{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;width:440px;height:min(660px,calc(100dvh - 48px));max-width:calc(100vw - 48px);overflow:hidden;background:white;border:1px solid var(--jobi-line);border-radius:18px;box-shadow:0 12px 48px color-mix(in srgb, var(--text-primary) 12.16%, transparent),0 2px 8px color-mix(in srgb, var(--text-primary) 3.92%, transparent);outline:none;animation:jobi-in .18s ease-out;transition:width .18s,height .18s}
+.jobi-panel.is-expanded{width:min(760px,calc(100vw - 48px));height:min(840px,calc(100dvh - 48px))}
+.jobi-header,.jobi-header-brand,.jobi-header-actions,.jobi-header h2,.jobi-icon-button,.jobi-desktop-action{display:flex;align-items:center}
+.jobi-header{justify-content:space-between;flex:0 0 64px;padding:0 12px 0 18px;border-bottom:1px solid var(--jobi-line)}
+.jobi-header-brand{gap:9px}
+.jobi-header-avatar{width:36px;height:36px;border-radius:50%;background:var(--jobi-soft);overflow:hidden}
+.jobi-header-avatar img{width:44px;max-width:none;transform:translate(-3px,2px)}
+.jobi-header h2{font-size:19px;font-weight:800;gap:6px;letter-spacing:-.5px}
+.jobi-header-actions{gap:2px}
+.jobi-root .jobi-icon-button{justify-content:center;flex-shrink:0;width:36px;height:36px;border-radius:9px;color:var(--text-primary)}
+.jobi-root .jobi-icon-button:hover,.jobi-root .jobi-icon-button:focus-visible{background:var(--jobi-soft);color:var(--jobi-dark)}
+.jobi-messages{flex:1;min-height:0;padding:18px 20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;scroll-padding:14px;overflow-anchor:none}
+.jobi-root .jobi-messages:focus-visible{outline-offset:-3px}
+.jobi-welcome{display:flex;min-height:100%;flex-direction:column;justify-content:center;align-items:center;text-align:center;max-width:460px;margin:auto;padding:8px 4px}
+.jobi-welcome-art img{width:100px;height:100px;object-fit:contain}
+.jobi-welcome h3{font-size:23px;line-height:1.35;font-weight:800;letter-spacing:-.7px;margin-top:10px}
+.jobi-welcome h3 span{color:var(--jobi-green)}
+.jobi-welcome>p{font-size:15px;color:var(--jobi-muted);margin-top:5px}
+.jobi-suggestions{display:grid;width:100%;gap:8px;margin-top:22px}
+.jobi-root .jobi-suggestions button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;min-height:46px;font-size:14px;font-weight:600;color:var(--text-primary);background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.jobi-suggestions svg{color:var(--jobi-green)}
+.jobi-suggestions svg:last-child{margin-left:auto;color:var(--text-secondary);transform:rotate(-45deg)}
+.jobi-root .jobi-suggestions button:hover,.jobi-root .jobi-followups button:hover{background:var(--primary-light);border-color:var(--primary-border)}
+
+.jobi-message{min-width:0;overflow-wrap:anywhere;margin-bottom:14px;outline:none}
+.jobi-message:last-child{margin-bottom:0}
+.jobi-message-author{display:flex;gap:7px;align-items:center;font-weight:800;font-size:14px;color:var(--jobi-dark);margin-bottom:8px}
+.jobi-message-avatar{width:27px;height:29px;object-fit:contain}
+.jobi-bubble{font-size:15px;line-height:1.7;min-width:0}
+.jobi-message.is-user{display:flex;justify-content:flex-end}
+.is-user .jobi-message-main{max-width:82%}
+.is-user .jobi-bubble{background:var(--jobi-green);color:white;border-radius:16px 16px 4px 16px;padding:9px 14px}
+.jobi-user-content{white-space:pre-wrap}
+.jobi-message-status{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--jobi-muted)}
+.is-user .jobi-message-status{justify-content:flex-end;margin-top:4px}
+.jobi-markdown>*+*{margin-top:10px!important}
+.jobi-markdown :is(ul,ol){padding-left:22px;margin:0;list-style:revert}
+.jobi-markdown li+li{margin-top:6px}
+.jobi-markdown li::marker{color:var(--jobi-green);font-weight:700}
+.jobi-markdown h4{font-size:16px;line-height:1.55;font-weight:800}
+.jobi-markdown blockquote{margin:0;border-left:3px solid var(--border);padding-left:12px;color:var(--text-primary)}
+.jobi-markdown pre{overflow-x:auto;padding:12px;white-space:pre}
+.jobi-markdown code,.jobi-markdown pre{font-size:13px;background:var(--primary-light);border-radius:6px}
+.jobi-markdown code{padding:2px 4px}
+.jobi-root .jobi-markdown a{text-decoration:underline;text-underline-offset:3px}
+.jobi-markdown-table{overflow-x:auto;overscroll-behavior:contain}
+.jobi-markdown-table table{border-collapse:collapse;min-width:100%;font-size:14px}
+.jobi-markdown-table :is(th,td){border:1px solid var(--jobi-line);padding:8px;text-align:left;min-width:104px;vertical-align:top}
+.jobi-markdown-table th{background:var(--jobi-soft)}
+.jobi-answer-actions,.jobi-copy,.jobi-root .jobi-copy button{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.jobi-answer-actions{justify-content:space-between;margin-top:6px}
+.jobi-root .jobi-copy button{color:var(--jobi-muted);font-size:13px;min-height:34px}
+.jobi-root .jobi-copy button:hover{color:var(--jobi-green)}
+.jobi-copy [role=alert]{font-size:13px;color:var(--error)}
+.jobi-followups{display:flex;align-items:flex-start;flex-direction:column;gap:6px;margin-top:8px}
+.jobi-root .jobi-followups button,.jobi-root .jobi-clarify-button{display:inline-flex;align-items:center;gap:10px;padding:7px 12px;border:1px solid var(--border);border-radius:14px;color:var(--jobi-green);font-size:14px;text-align:left;font-weight:600}
+.jobi-followups svg{transform:rotate(-45deg)}
+.jobi-search-summary{display:grid;gap:8px;justify-items:start;margin-bottom:10px;font-size:13px}
+.jobi-result-status{display:inline-flex;align-items:center;gap:6px;color:var(--jobi-muted);font-weight:700}
+.jobi-result-status.is-warning{color:var(--warning-text)}
+.jobi-criteria{display:flex;max-width:100%;flex-wrap:wrap;gap:6px}
+.jobi-root :is(.jobi-criterion,.jobi-criteria-toggle){display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border-radius:12px;background:var(--primary-light);color:var(--primary);max-width:100%;font-size:13px;line-height:1.4;text-align:left;font-weight:600;overflow-wrap:anywhere}
+.jobi-criterion strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.jobi-root button.jobi-criterion:hover,.jobi-root .jobi-criteria-toggle:hover{background:var(--primary-light)}
+.jobi-result-note{color:var(--text-primary);line-height:1.6}
+.jobi-notice,.jobi-card-caveat{margin-top:10px;padding:9px 12px;color:var(--warning-text);font-size:13px;line-height:1.6;background:var(--warning-light);border-radius:8px}
+.jobi-notice{display:flex;gap:8px}
+.jobi-notice svg{margin-top:3px}
+.jobi-panel summary{cursor:pointer;font-weight:700}
+.jobi-card-caveat summary svg{margin-right:6px}
+
+.jobi-cards{display:grid;gap:8px;margin-top:10px}
+.jobi-job-card{position:relative;padding:12px 12px 6px;background:white;border:1px solid var(--border);border-radius:13px;font-size:13px;line-height:1.5;min-width:0;transition:border-color .16s}
+.jobi-job-card:hover,.jobi-job-card:focus-within{border-color:var(--primary)}
+.jobi-job-top,.jobi-job-meta>span,.jobi-job-bottom,.jobi-job-bottom a{display:flex;align-items:center;gap:8px}
+.jobi-job-top{align-items:flex-start;gap:10px}
+.jobi-job-top>div{min-width:0}
+.jobi-company-logo{display:grid;place-items:center;flex:0 0 40px;height:40px;border:1px solid var(--jobi-line);background:var(--primary-light);border-radius:9px;color:var(--text-secondary);overflow:hidden}
+.jobi-company-logo img{width:100%;height:100%;object-fit:contain;background:white}
+.jobi-job-title{color:var(--jobi-ink);font-size:15px;font-weight:750}
+.jobi-job-position{flex:none;margin-left:auto;color:var(--jobi-green);font-size:12px;font-weight:700}
+.jobi-job-top p,.jobi-job-meta,.jobi-job-bottom{color:var(--jobi-muted)}
+.jobi-job-meta{display:grid;gap:5px;margin-top:12px}
+.jobi-job-meta strong{color:var(--jobi-green);font-size:14px}
+.jobi-job-bottom{justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.jobi-job-bottom a{font-weight:700;margin-left:auto;min-height:34px}
+.jobi-job-bottom a::after{content:"";position:absolute;inset:0;border-radius:13px}
+.jobi-job-bottom a:focus-visible::after{outline:2px solid var(--jobi-green)}
+.jobi-card-caveat,.jobi-root .jobi-card-question{position:relative;z-index:1}
+.jobi-root .jobi-card-question{display:flex;align-items:center;gap:6px;color:var(--jobi-green);font-weight:600;min-height:34px;margin-top:5px}
+.jobi-card-question:hover{text-decoration:underline}
+.jobi-job-card .jobi-skill-match{color:var(--jobi-dark);margin-top:7px}
+.jobi-facts,.jobi-skill-summary{margin-top:14px;padding-top:10px;border-top:1px solid var(--jobi-line);font-size:14px}
+.jobi-facts summary{color:var(--jobi-green)}
+.jobi-facts section{margin-top:12px}
+.jobi-facts dl{margin:8px 0}
+.jobi-facts dt{font-weight:700}
+.jobi-facts dd{margin:2px 0 10px;white-space:pre-wrap;color:var(--text-primary)}
+.jobi-root .jobi-new-answer{min-height:36px;color:var(--jobi-dark);font-size:13px;font-weight:700;background:var(--primary-light);flex-shrink:0}
+.jobi-new-answer svg{margin-right:4px}
+.jobi-thinking{display:flex;align-items:flex-start;gap:8px;padding:4px 0 12px}
+.jobi-thinking>img{width:34px;height:38px;object-fit:cover;object-position:top}
+.jobi-thinking>div{display:flex;flex-direction:column;gap:4px;padding-top:3px}
+.jobi-thinking strong{font-size:13px;color:var(--jobi-green)}
+.jobi-thinking span{font-size:13px;color:var(--jobi-muted);line-height:1.6}
+.jobi-typing{display:flex;gap:4px;margin:5px 0 0}
+.jobi-typing b{width:5px;height:5px;border-radius:50%;background:var(--primary);animation:jobi-dot 1.3s infinite}
+.jobi-typing b:nth-child(2){animation-delay:.16s}
+.jobi-typing b:nth-child(3){animation-delay:.32s}
+.jobi-feedback{background:var(--surface);flex-shrink:0;max-height:min(170px,23dvh);overflow-y:auto}
+.jobi-error{display:flex;gap:8px;margin:8px 13px;padding:10px 11px;border:1px solid var(--error-border);border-radius:7px;background:var(--error-light);color:var(--error-text);font-size:13px;line-height:1.6}
+.jobi-error>svg{margin-top:2px}
+.jobi-error.is-quota{background:var(--warning-light);color:var(--warning-text);border-color:var(--warning-border)}
+.jobi-error-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:5px}
+.jobi-root .jobi-error button{background:transparent;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:13px}
+
+.jobi-composer{flex-shrink:0;display:block;padding:8px 16px 12px;background:white;margin:0;max-height:49%;overflow:auto}
+.jobi-input-wrap{display:grid;gap:5px;padding:11px 10px 8px 14px;border:1px solid var(--border);border-radius:16px;transition:border-color .16s,box-shadow .16s}
+.jobi-input-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb, var(--text-primary) 5.1%, transparent)}
+.jobi-input-wrap textarea{display:block;width:100%;min-width:0;min-height:24px;height:24px;max-height:min(120px,20dvh);overflow-y:auto;resize:none;background:transparent;border:0;outline:0;font-size:15px;line-height:24px;margin:0;padding:0;color:var(--jobi-ink);box-shadow:none}
+.jobi-input-wrap textarea::placeholder{color:var(--text-secondary)}
+.jobi-input-actions,.jobi-profile-option{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--jobi-muted)}
+.jobi-profile-option{margin-right:auto;cursor:pointer;font-weight:600;min-height:36px}
+.jobi-profile-option input{accent-color:var(--jobi-green);width:16px;height:16px;margin:0}
+.jobi-profile-option:has(:checked){color:var(--jobi-green)}
+.jobi-composer .jobi-profile-disclosure{background:var(--jobi-soft);color:var(--jobi-dark);padding:8px 12px;margin-bottom:8px;font-size:13px;border-radius:8px}
+.jobi-root .jobi-send{display:grid;place-items:center;width:36px;height:36px;background:var(--jobi-green);color:white;border-radius:50%;flex-shrink:0}
+.jobi-root .jobi-send:hover:not(:disabled){background:var(--jobi-dark)}
+.jobi-root .jobi-send:disabled{background:var(--primary-light);color:var(--text-secondary);opacity:1}
+.jobi-composer :is(.jobi-disclaimer,.jobi-cooldown){margin-top:8px;text-align:center;color:var(--jobi-muted);font-size:12px;line-height:1.5}
+.jobi-history{display:flex;flex-direction:column;min-height:0;flex:1;background:white}
+.jobi-view-heading{padding:20px 19px 15px;flex-shrink:0}
+.jobi-view-heading h3{font-size:17px;font-weight:800}
+.jobi-view-heading p{font-size:13px;margin-top:5px;color:var(--jobi-muted)}
+.jobi-history-list{flex:1;min-height:0;overflow-y:auto;padding:0 12px 14px;scrollbar-width:thin}
+.jobi-conversation{display:flex;align-items:center;gap:3px;border:0;border-radius:8px;margin-bottom:4px;background:var(--surface);padding:3px 6px}
+.jobi-conversation.is-selected{background:var(--primary-light);border-color:var(--primary-border)}
+.jobi-conversation-select{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:transparent;color:var(--text-secondary);text-align:left;padding:9px}
+.jobi-conversation-select>span{min-width:0}
+.jobi-conversation-select strong{font-size:14px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--jobi-ink)}
+.jobi-conversation-select small{display:block;font-size:13px;margin-top:4px;color:var(--text-secondary)}
+.jobi-history-footer{border-top:1px solid var(--jobi-line);padding:14px;flex-shrink:0}
+.jobi-history-footer button{display:flex;gap:7px;align-items:center;background:transparent;border:0;color:var(--error);font-size:13px;padding:5px}
+.jobi-empty{text-align:center;padding:45px 22px;color:var(--text-primary)}
+.jobi-empty>svg{margin-bottom:12px}
+.jobi-empty h4{font-size:15px;color:var(--jobi-ink);margin-bottom:8px}
+.jobi-empty p{font-size:13px;line-height:1.7;margin-bottom:18px}
+.jobi-root .jobi-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 14px;border:1px solid transparent;border-radius:6px;background:var(--jobi-green);color:var(--on-primary);font-size:13px;font-weight:700}
+.jobi-root .jobi-button:hover{background:var(--jobi-dark)}
+.jobi-root .jobi-button.is-secondary{background:var(--surface);border-color:var(--border);color:var(--text-primary)}
+.jobi-root .jobi-button.is-danger{background:var(--error);color:var(--on-primary)}
+.jobi-root .jobi-load-more{display:block;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--jobi-green);padding:6px 12px;margin:0 auto 15px;font-size:13px;flex-shrink:0}
+.jobi-skeleton{padding:20px 12px}
+.jobi-skeleton>span{display:block;background:linear-gradient(90deg,var(--background),var(--background),var(--background));background-size:200% 100%;height:64px;border-radius:9px;margin-bottom:18px;animation:jobi-shimmer 1.8s infinite}
+.jobi-skeleton>span:nth-child(2){width:65%;height:40px;margin-left:auto}
+.jobi-skeleton>span:nth-child(3){width:90%;height:88px}
+
+.jobi-confirm-overlay{position:absolute;inset:0;z-index:5;background:color-mix(in srgb, var(--text-primary) 33.33%, transparent);backdrop-filter:blur(2px);display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:16px}
+.jobi-confirm{width:100%;max-width:350px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:0 12px 35px color-mix(in srgb, var(--text-primary) 14.12%, transparent)}
+.jobi-confirm-symbol{display:inline-grid;place-items:center;width:42px;height:42px;background:var(--error-light);border-radius:50%;color:var(--error-text);margin-bottom:14px}
+.jobi-confirm-symbol.is-search{background:var(--jobi-soft);color:var(--jobi-green)}
+.jobi-confirm h3{font-size:19px;line-height:1.4;letter-spacing:-.5px;margin-bottom:9px}
+.jobi-confirm p{font-size:13px;color:var(--jobi-muted);line-height:1.7}
+.jobi-confirm>div{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+
+@keyframes jobi-in{from{opacity:0;transform:translateY(10px)}
+to{opacity:1;transform:translateY(0)}
+}
+@keyframes jobi-dot{0%,70%,100%{opacity:.45;transform:translateY(0)}
+35%{opacity:1;transform:translateY(-3px)}
+}
+@keyframes jobi-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--text-primary) 10.98%, transparent)}
+50%{box-shadow:0 0 0 6px color-mix(in srgb, var(--text-primary) 3.14%, transparent)}
+}
+@keyframes jobi-shimmer{to{background-position:-200% 0}
+}
+
+.jobi-history-list h4{font-size:13px;color:var(--jobi-muted);padding:12px 10px 6px}
+.jobi-conversation:hover{background:var(--primary-light)}
+.jobi-conversation .jobi-conversation-select{padding:9px;font-size:14px;overflow:hidden;text-align:left}
+.jobi-root .jobi-confirm{max-height:100%;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.jobi-confirm>div{flex-wrap:wrap}
+.jobi-root .jobi-confirm .jobi-button{min-height:44px}
+.jobi-root .jobi-confirm .is-secondary:hover{background:var(--jobi-soft)}
+@media(max-width:600px){
+  .jobi-root .jobi-launcher{right:16px;bottom:max(16px,env(safe-area-inset-bottom));padding:4px;min-height:0}
+  .jobi-launcher-copy,.jobi-desktop-action{display:none}
+  .jobi-panel,.jobi-panel.is-expanded{top:var(--jobi-viewport-top,0);right:0;bottom:auto;left:0;width:100%;max-width:none;height:var(--jobi-viewport-height,100dvh);border:0;border-radius:0;transition:none}
+  .jobi-header{flex-basis:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0 14px}
+  .jobi-messages{padding:16px}
+  .jobi-composer{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+  .jobi-input-wrap textarea{font-size:16px;max-height:min(120px,calc(var(--jobi-viewport-height,100dvh) * .18))}
+  .jobi-root .jobi-panel button,.jobi-root .jobi-panel summary,.jobi-profile-option,.jobi-job-bottom a{min-height:44px}
+  .jobi-root .jobi-profile-option{flex-wrap:nowrap}
+  .jobi-root .jobi-profile-option input{flex-shrink:0}
+  .jobi-input-actions{flex-wrap:wrap}
+  .jobi-profile-option{font-size:12px}
+  .jobi-input-actions small{font-size:11px}
+  .jobi-root .jobi-panel .jobi-send{margin-left:auto}
+  .jobi-root .jobi-icon-button,.jobi-root .jobi-send,.jobi-root .jobi-criteria-toggle{min-width:44px}
+  .jobi-panel summary{align-content:center}
+  .jobi-job-card{padding:12px 12px 6px}
+  .jobi-welcome h3{font-size:22px}
+  .jobi-welcome-art img{width:118px;height:118px}
+}
+@media(max-height:690px){
+  .jobi-welcome-art img{height:66px;width:70px}
+  .jobi-suggestions{margin-top:12px;gap:6px}
+  .jobi-welcome{padding:0}
+}
+@media(prefers-reduced-motion:reduce){.jobi-root *,.jobi-root *::before,.jobi-root *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+.jobi-messages{scrollbar-gutter:stable}
+.jobi-job-meta{margin-top:8px;gap:4px}

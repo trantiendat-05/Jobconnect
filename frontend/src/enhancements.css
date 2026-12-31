@@ -1,0 +1,1 @@
+.filters{flex-wrap:wrap}.field select{border:1px solid var(--line);padding:11px;border-radius:8px;background:var(--surface);color:var(--ink);width:100%;font:inherit;font-size:15px}@media(max-width:680px){.filters{flex-direction:column}}
